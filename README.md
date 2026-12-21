@@ -1,12 +1,11 @@
 # omarchy-switcher
 
-Switch between your windows and get minimized ones back, without the dock. A community
-plugin for [Omarchy](https://omarchy.org).
+Switch between your windows and get minimized ones back, without the dock.
 
 ## Why
 
-In Omarchy, the dock is what brings a minimized window back. If you don't want a dock,
-you are stuck:
+In [Omarchy](https://omarchy.org), the dock is what brings a minimized window back. If
+you don't want a dock, you are stuck:
 
 - With **Disable Dock** in the menu, Omarchy no longer lets you minimize at all.
 - With the dock's plugin disabled, windows still minimize, but nothing on screen shows
