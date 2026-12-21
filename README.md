@@ -1,36 +1,71 @@
 # nsk-switcher
 
-Sélecteur de fenêtres personnel, basé sur https://github.com/xadacka/omarchy-window-switcher (MIT).
+A window switcher for [Omarchy](https://omarchy.org), inside its own menu.
 
-Il liste toutes les fenêtres (tous les espaces, réduites comprises). Une fenêtre
-réduite revient sur son espace d'origine. `Desktop`, toujours en dernier, réduit
-les fenêtres de l'espace actuel ; rechoisi, il fait revenir celles qui sont encore
-réduites. Entre les deux, une fenêtre choisie revient seule.
+It adds a **Windows** entry at the end of the Omarchy menu. It lists every open
+window, from any workspace, minimized ones included. Pick one to go to it; a
+minimized window comes back to the workspace it came from. As in any other
+submenu, you can go back without picking anything.
 
-## Accès
+**Desktop**, always last, minimizes every window of the current workspace. Pick it
+again to bring back those still minimized. A window you pick in between comes back
+alone.
 
-- `Super + Tab` : le sélecteur seul. Raccourci dans `~/.config/hypr/bindings.lua`.
-- `Windows` dans le menu d'Omarchy : un sous-menu, déclaré dans
-  `~/.config/omarchy/extensions/omarchy-menu.jsonc`.
+## Install
 
-## Fonctionnement
+```bash
+omarchy plugin add https://github.com/nsklaus/nsk-switcher
+omarchy plugin enable nsk-switcher
+```
 
-- `bin/nsk-switcher` : toute la logique, pour les deux accès.
-- `Menu.qml` : charge le menu d'Omarchy installé (`/usr/share/omarchy`), sans le
-  copier, et lui ajoute la liste du sous-menu `Windows`. Les mises à jour du menu
-  arrivent donc toutes seules.
-- `BarWidget.qml` : l'icône du menu dans la barre, chargée de la même façon.
-- Le plugin remplace `omarchy.menu`, comme le ferait `omarchy plugin clone`. Le
-  dossier est lié depuis `~/.config/omarchy/plugins/nsk-switcher`.
+`add` offers to enable the plugin right away. Answer no and use the second command:
+enabling it from `add` also asks where to put the menu's icon in the bar, while
+`enable` leaves it where it is.
 
-Si le menu ne s'ouvre plus après une mise à jour d'Omarchy :
-`omarchy plugin disable nsk-switcher` rend le menu d'origine.
+### Super + Tab (optional)
 
-Après l'ajout d'un fichier QML ici : `omarchy restart shell`, sinon le shell ne le
-voit pas (« File name case mismatch »).
+Omarchy uses `Super + Tab` for the next workspace, so the plugin leaves it alone. To
+open the switcher with it instead, add this to `~/.config/hypr/bindings.lua`:
 
-## Réduction des fenêtres
+```lua
+o.rebind("SUPER + TAB", "Switch window", "~/.config/omarchy/plugins/nsk-switcher/bin/nsk-switcher")
+```
 
-`Super + M` et le bouton « − » : la réduction d'Omarchy. Elle refuse de marcher si
-le réglage du dock est `off` : il reste donc sur `hidden`, et c'est le plugin
-`omarchy.dock` qui est désactivé.
+## Update and remove
+
+```bash
+omarchy plugin update nsk-switcher
+omarchy restart shell    # the running shell can keep the previous version
+
+omarchy plugin remove nsk-switcher
+```
+
+Removing it puts Omarchy's menu back as it was. If you added the `Super + Tab` line,
+remove it too.
+
+## Good to know
+
+- **It stands in for Omarchy's menu.** Omarchy has no setting to add a list like this
+  one to its menu, so the plugin loads the installed menu and adds to it. Nothing is
+  copied, so updates to the menu still reach you, but a big change to it could break
+  the plugin. `omarchy plugin disable nsk-switcher` in a terminal brings the original
+  menu back.
+- Only one plugin at a time can stand in for the menu.
+- `Super + M` and the "−" titlebar button are Omarchy's own way to minimize, and the
+  switcher lists those windows too. They do nothing when the dock's visibility is
+  `off`.
+- Searching the Omarchy menu also finds open windows.
+- Tested with Omarchy 4.6.1 and Hyprland 0.57.2, on a single monitor.
+
+## How it works
+
+- `bin/nsk-switcher`: all the logic. On its own it opens the switcher; `list` and
+  `go` serve the submenu.
+- `Menu.qml`: Omarchy's menu, plus the Windows submenu.
+- `BarWidget.qml`: Omarchy's menu icon, which would otherwise leave the bar along with
+  the original menu.
+
+## Credits
+
+Based on [omarchy-window-switcher](https://github.com/xadacka/omarchy-window-switcher)
+by xadacka. MIT license.
