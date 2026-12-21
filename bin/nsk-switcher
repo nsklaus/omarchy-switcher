@@ -6,6 +6,10 @@
 # Lists every window (any workspace, minimized ones included) in Omarchy's
 # menu, then goes to the one picked.
 #
+#   nsk-switcher            the switcher on its own (Super + Tab)
+#   nsk-switcher list       its rows, for the Windows submenu (Menu.qml)
+#   nsk-switcher go <row>   goes to a row's window (its address), or "desktop"
+#
 # Minimized windows follow Omarchy's own convention (Super + M, the "−"
 # titlebar button): parked on special:minimized and tagged
 # omarchy-minimized-from-<workspace>, so restoring one puts it back on the
@@ -111,16 +115,61 @@ icon_for_class() {
   esac
 }
 
+# One line per window: address, name, class. Normal windows by workspace, then
+# minimized ones, then any other hidden workspace (scratchpad...).
+#
 # A window is named after its process. For a terminal, that is the program
 # running in its foreground (htop, lf, claude, bash...), not the terminal.
-window_name() {
-  local pid=$1 child fg
-  child=$(pgrep -P "$pid" | head -1)
-  if [[ -n $child ]]; then
-    fg=$(ps -o tpgid= -p "$child" | tr -d ' ')
-    (( fg > 0 )) && pid=$fg
+windows() {
+  local pid parent group command address class name n
+  local -A command_of=() child_of=() group_of=() seen=()
+  while read -r pid parent group command; do
+    command_of[$pid]=$command
+    group_of[$pid]=$group
+    [[ -n ${child_of[$parent]:-} ]] || child_of[$parent]=$pid
+  done < <(ps -eo pid=,ppid=,tpgid=,comm=)
+
+  # A separator that is not whitespace, so read keeps empty fields.
+  while IFS=$'\x1f' read -r address pid class; do
+    name=${command_of[$pid]:-$class}
+    group=${group_of[${child_of[$pid]:-0}]:-0}
+    (( group <= 0 )) || name=${command_of[$group]:-$name}
+    # Two windows of the same program stay distinct.
+    n=${seen[$name]:-0}
+    seen[$name]=$((n + 1))
+    (( n == 0 )) || name="$name ($((n + 1)))"
+    printf '%s\x1f%s\x1f%s\n' "$address" "$name" "$class"
+  done < <(hyprctl clients -j | jq -r --arg min "$MINIMIZED" '
+    map(select(.mapped))
+    | sort_by((if .workspace.name == $min then 1 elif .workspace.id < 0 then 2 else 0 end), .workspace.id, .focusHistoryID)
+    | .[] | [.address, (.pid | tostring), (.class // "")] | join("\u001f")
+  ')
+}
+
+# A hidden window (minimized...) comes back to its workspace; any other is just
+# focused.
+go() {
+  local target=$1 workspace
+  if [[ $target == desktop ]]; then
+    desktop
+    return
   fi
-  ps -o comm= -p "$pid"
+  workspace=$(hyprctl clients -j | jq -r --arg a "$target" '.[] | select(.address == $a) | .workspace.id')
+  [[ -n $workspace ]] || return 0
+  if (( workspace < 0 )); then
+    restore "$target"
+  else
+    dispatch "hl.dsp.focus({ window = \"address:$target\" })"
+  fi
+}
+
+# Rows for a provider of Omarchy's menu: label, value.
+cmd_list() {
+  local address name class
+  while IFS=$'\x1f' read -r address name class; do
+    printf '%s\t%s\n' "$name" "$address"
+  done < <(windows)
+  printf 'Desktop\tdesktop\n'
 }
 
 cmd_menu() {
@@ -129,29 +178,14 @@ cmd_menu() {
   rm -f "$done_file"
   trap 'rm -f "$selection_file" "$done_file"' EXIT
 
-  # Rows: address, pid, class, hidden. Normal windows by workspace, then
-  # minimized ones, then any other hidden workspace (scratchpad...).
-  local rows
-  mapfile -t rows < <(hyprctl clients -j | jq -r --arg min "$MINIMIZED" '
-    map(select(.mapped))
-    | sort_by((if .workspace.name == $min then 1 elif .workspace.id < 0 then 2 else 0 end), .workspace.id, .focusHistoryID)
-    | .[] | [.address, .pid, (.class // ""), (if .workspace.id < 0 then 1 else 0 end)] | @tsv
-  ')
-
-  local tab=$'\t' row name n
-  local -A address_for=() hidden_for=() seen=()
+  local tab=$'\t' address name class
+  local -A target_of=()
   local options=()
-  for row in "${rows[@]}"; do
-    # cut, not read: read collapses consecutive tabs and drops empty fields.
-    name=$(window_name "$(cut -f2 <<<"$row")")
-    # Two windows of the same program stay distinct.
-    n=${seen[$name]:-0}
-    seen[$name]=$((n + 1))
-    (( n == 0 )) || name="$name ($((n + 1)))"
-    address_for[$name]=$(cut -f1 <<<"$row")
-    hidden_for[$name]=$(cut -f4 <<<"$row")
-    options+=("$(icon_for_class "$(cut -f3 <<<"$row")")$tab$name")
-  done
+  while IFS=$'\x1f' read -r address name class; do
+    target_of[$name]=$address
+    options+=("$(icon_for_class "$class")$tab$name")
+  done < <(windows)
+  target_of[Desktop]=desktop
   options+=("$(icon_for_class desktop)${tab}Desktop")
 
   local payload
@@ -165,22 +199,13 @@ cmd_menu() {
   done
   [[ -s $selection_file ]] || exit 0
 
-  local selection address
-  selection=$(<"$selection_file")
-  if [[ $selection == Desktop ]]; then
-    desktop
-    return
-  fi
-  address=${address_for[$selection]:-}
-  [[ -n $address ]] || exit 0
-
-  # A hidden window (minimized...) comes back to its workspace; any other is
-  # just focused.
-  if (( ${hidden_for[$selection]} )); then
-    restore "$address"
-  else
-    dispatch "hl.dsp.focus({ window = \"address:$address\" })"
-  fi
+  local target=${target_of[$(<"$selection_file")]:-}
+  [[ -z $target ]] || go "$target"
 }
 
-cmd_menu
+case ${1:-} in
+  "") cmd_menu ;;
+  list) cmd_list ;;
+  go) go "${2:?}" ;;
+  *) echo "Usage: nsk-switcher [list | go <row>]" >&2; exit 1 ;;
+esac
