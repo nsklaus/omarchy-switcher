@@ -7,12 +7,20 @@
   "license": "MIT",
   "description": "Lists every window (any workspace, minimized included) and restores minimized ones to their workspace: on its own, and as the Windows submenu of Omarchy's menu. Desktop toggles the current workspace empty.",
   "kinds": [
-    "menu"
+    "menu",
+    "bar-widget"
   ],
   "entryPoints": {
-    "menu": "Menu.qml"
+    "menu": "Menu.qml",
+    "barWidget": "BarWidget.qml"
   },
   "keepLoaded": true,
+  "barWidget": {
+    "displayName": "Omarchy menu",
+    "description": "Launches the Omarchy menu",
+    "category": "Compositor",
+    "allowMultiple": false
+  },
   "omarchy": {
     "clonedFrom": "omarchy.menu"
   }

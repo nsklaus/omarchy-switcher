@@ -4,8 +4,8 @@ Sélecteur de fenêtres personnel, basé sur https://github.com/xadacka/omarchy-
 
 Il liste toutes les fenêtres (tous les espaces, réduites comprises). Une fenêtre
 réduite revient sur son espace d'origine. `Desktop`, toujours en dernier, réduit
-les fenêtres de l'espace actuel ; rechoisi tant que l'espace est vide, il les fait
-revenir.
+les fenêtres de l'espace actuel ; rechoisi, il fait revenir celles qui sont encore
+réduites. Entre les deux, une fenêtre choisie revient seule.
 
 ## Accès
 
@@ -19,6 +19,7 @@ revenir.
 - `Menu.qml` : charge le menu d'Omarchy installé (`/usr/share/omarchy`), sans le
   copier, et lui ajoute la liste du sous-menu `Windows`. Les mises à jour du menu
   arrivent donc toutes seules.
+- `BarWidget.qml` : l'icône du menu dans la barre, chargée de la même façon.
 - Le plugin remplace `omarchy.menu`, comme le ferait `omarchy plugin clone`. Le
   dossier est lié depuis `~/.config/omarchy/plugins/nsk-switcher`.
 

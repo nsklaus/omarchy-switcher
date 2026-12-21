@@ -54,27 +54,30 @@ restore() {
 }
 
 # Desktop toggles: it minimizes every window of the current workspace, and
-# picked again while that workspace is still empty, it brings them all back.
+# picked again, it brings back those still minimized. Windows picked one by one
+# in between come back alone and leave the toggle on for the others; once none
+# is left, it is off.
 desktop() {
-  local workspace state addresses address
+  local workspace state address
+  local waiting=() addresses=()
   workspace=$(hyprctl activeworkspace -j | jq -r .id)
   state=$STATE_DIR/desktop-$workspace
-  mapfile -t addresses < <(hyprctl clients -j | jq -r --argjson ws "$workspace" \
-    '.[] | select(.mapped and .workspace.id == $ws) | .address')
 
-  if (( ${#addresses[@]} == 0 )); then
-    [[ -f $state ]] || return 0
-    local minimized
-    minimized=$(hyprctl clients -j | jq -r --arg ws "$MINIMIZED" '.[] | select(.workspace.name == $ws) | .address')
-    while read -r address; do
-      if grep -qxF "$address" <<<"$minimized"; then
-        restore "$address"
-      fi
-    done <"$state"
+  if [[ -f $state ]]; then
+    mapfile -t waiting < <(hyprctl clients -j | jq -r --arg ws "$MINIMIZED" \
+      '.[] | select(.workspace.name == $ws) | .address' | grep -xF -f "$state")
     rm -f "$state"
-    return 0
+    if (( ${#waiting[@]} > 0 )); then
+      for address in "${waiting[@]}"; do
+        restore "$address"
+      done
+      return
+    fi
   fi
 
+  mapfile -t addresses < <(hyprctl clients -j | jq -r --argjson ws "$workspace" \
+    '.[] | select(.mapped and .workspace.id == $ws) | .address')
+  (( ${#addresses[@]} > 0 )) || return 0
   mkdir -p "$STATE_DIR"
   printf '%s\n' "${addresses[@]}" >"$state"
   for address in "${addresses[@]}"; do
@@ -141,7 +144,7 @@ windows() {
     printf '%s\x1f%s\x1f%s\n' "$address" "$name" "$class"
   done < <(hyprctl clients -j | jq -r --arg min "$MINIMIZED" '
     map(select(.mapped))
-    | sort_by((if .workspace.name == $min then 1 elif .workspace.id < 0 then 2 else 0 end), .workspace.id, .focusHistoryID)
+    | sort_by((if .workspace.name == $min then 1 elif (.workspace.name | startswith("special:")) then 2 else 0 end), .workspace.id, .focusHistoryID)
     | .[] | [.address, (.pid | tostring), (.class // "")] | join("\u001f")
   ')
 }
@@ -149,15 +152,19 @@ windows() {
 # A hidden window (minimized...) comes back to its workspace; any other is just
 # focused.
 go() {
-  local target=$1 workspace
+  local target=$1 workspace state
   if [[ $target == desktop ]]; then
     desktop
     return
   fi
-  workspace=$(hyprctl clients -j | jq -r --arg a "$target" '.[] | select(.address == $a) | .workspace.id')
+  workspace=$(hyprctl clients -j | jq -r --arg a "$target" '.[] | select(.address == $a) | .workspace.name')
   [[ -n $workspace ]] || return 0
-  if (( workspace < 0 )); then
+  if [[ $workspace == special:* ]]; then
     restore "$target"
+    # Picked on its own, it is no longer one of those Desktop brings back.
+    for state in "$STATE_DIR"/desktop-*; do
+      [[ ! -f $state ]] || sed -i "/^$target\$/d" "$state"
+    done
   else
     dispatch "hl.dsp.focus({ window = \"address:$target\" })"
   fi
