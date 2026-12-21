@@ -1,6 +1,8 @@
-# nsk-switcher
+# omarchy-switcher
 
 A window switcher for [Omarchy](https://omarchy.org), inside its own menu.
+
+A community plugin, not part of Omarchy itself.
 
 It adds a **Windows** entry at the end of the Omarchy menu. It lists every open
 window, from any workspace, minimized ones included. Pick one to go to it; a
@@ -19,7 +21,7 @@ alone.
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/nsklaus/nsk-switcher
+omarchy plugin add https://github.com/nsklaus/omarchy-switcher
 omarchy plugin enable io.github.nsklaus.switcher
 ```
 
@@ -37,7 +39,7 @@ go straight to the Windows submenu with it instead, add this to
 `~/.config/hypr/bindings.lua`:
 
 ```lua
-o.rebind("SUPER + TAB", "Windows", { menu = "nsk-switcher" })
+o.rebind("SUPER + TAB", "Windows", { menu = "omarchy-switcher" })
 ```
 
 ## Update and remove
@@ -69,7 +71,7 @@ remove it too.
 
 ## How it works
 
-- `bin/nsk-switcher`: all the logic. `list` prints the submenu's rows, `go` acts on
+- `bin/omarchy-switcher`: all the logic. `list` prints the submenu's rows, `go` acts on
   the one picked.
 - `Menu.qml`: Omarchy's menu, plus the Windows submenu.
 - `BarWidget.qml`: Omarchy's menu icon, which would otherwise leave the bar along with

@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# nsk-switcher: the windows behind the Windows submenu of Omarchy's menu.
+# omarchy-switcher: the windows behind the Windows submenu of Omarchy's menu.
 # Based on xadacka/omarchy-window-switcher (MIT).
 #
-#   nsk-switcher list       the submenu's rows, for Menu.qml: every window (any
+#   omarchy-switcher list       the submenu's rows, for Menu.qml: every window (any
 #                           workspace, minimized ones included), then Desktop
-#   nsk-switcher go <row>   goes to a row's window (its address), or "desktop"
+#   omarchy-switcher go <row>   goes to a row's window (its address), or "desktop"
 #
 # Minimized windows follow Omarchy's own convention (Super + M, the "−"
 # titlebar button): parked on special:minimized and tagged
@@ -18,7 +18,7 @@ MINIMIZED=special:minimized
 TAG_PREFIX=omarchy-minimized-from-
 # Windows the Desktop entry minimized, per workspace, so picking it again
 # brings them back.
-STATE_DIR=${XDG_RUNTIME_DIR:-/tmp}/nsk-switcher
+STATE_DIR=${XDG_RUNTIME_DIR:-/tmp}/omarchy-switcher
 
 dispatch() {
   hyprctl dispatch "$1" >/dev/null
@@ -178,5 +178,5 @@ list() {
 case ${1:-} in
   list) list ;;
   go) go "${2:?}" ;;
-  *) echo "Usage: nsk-switcher list | go <row>" >&2; exit 1 ;;
+  *) echo "Usage: omarchy-switcher list | go <row>" >&2; exit 1 ;;
 esac

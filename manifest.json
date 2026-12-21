@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "io.github.nsklaus.switcher",
-  "name": "nsk-switcher",
+  "name": "omarchy-switcher",
   "version": "1.4.0",
   "author": "nsklaus",
   "license": "MIT",
@@ -16,7 +16,7 @@
   },
   "keepLoaded": true,
   "barWidget": {
-    "displayName": "Omarchy menu, with nsk-switcher",
+    "displayName": "Omarchy menu, with omarchy-switcher",
     "description": "Launches the Omarchy menu",
     "category": "Compositor",
     "allowMultiple": false,

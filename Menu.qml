@@ -7,8 +7,8 @@ import "file:///usr/share/omarchy/shell/plugins/menu/MenuModel.js" as MenuModel
 // Omarchy's menu files can only point at the providers its menu already has, so
 // both the provider and the row that uses it are added here.
 Omarchy.Menu {
-  readonly property string switcher: Commons.Util.shellQuote(Qt.resolvedUrl("bin/nsk-switcher").toString().replace(/^file:\/\//, ""))
-  readonly property var windowsRow: MenuModel.normalizeItem("nsk-switcher", { icon: "\u{F05B2}", label: "Windows", provider: "nsk-switcher" })
+  readonly property string switcher: Commons.Util.shellQuote(Qt.resolvedUrl("bin/omarchy-switcher").toString().replace(/^file:\/\//, ""))
+  readonly property var windowsRow: MenuModel.normalizeItem("omarchy-switcher", { icon: "\u{F05B2}", label: "Windows", provider: "omarchy-switcher" })
 
   // The user's menu file replaces this list each time it is read.
   function addWindowsRow() {
@@ -40,7 +40,7 @@ Omarchy.Menu {
   }
 
   Component.onCompleted: {
-    providers["nsk-switcher"] = {
+    providers["omarchy-switcher"] = {
       script: switcher + " list",
       icon: "\u{F05B2}",
       volatile: true,
