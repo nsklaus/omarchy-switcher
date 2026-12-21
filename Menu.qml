@@ -27,6 +27,18 @@ Omarchy.Menu {
     }
   }
 
+  // The menu caps its height at that of the submenu it opened on. Going back
+  // from Windows opened directly (Super + Tab), the main menu would stay as
+  // short, so it gets its own size again.
+  onActiveMenuChanged: {
+    if (activeMenu !== "root") return
+    for (var i = 0; i < data.length; i++) {
+      if (data[i].maxRowsHeight === undefined) continue
+      data[i].cardTop = -1
+      data[i].maxRowsHeight = -1
+    }
+  }
+
   Component.onCompleted: {
     providers["nsk-switcher"] = {
       script: switcher + " list",
