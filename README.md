@@ -66,6 +66,20 @@ omarchy plugin disable omarchy.dock
 
 Don't use **Disable Dock** in the menu for this: it turns those two off as well.
 
+**Apps** in the Omarchy menu and `Super + Alt + Space` open the dock's app grid, so they
+stop working without it. To list the apps in the menu instead, add this line inside the
+braces of `~/.config/omarchy/extensions/omarchy-menu.jsonc`:
+
+```jsonc
+"apps": {"icon":"󰀻","label":"Apps","aliases":["app","applications"],"provider":"apps"}
+```
+
+And this one to `~/.config/hypr/bindings.lua`:
+
+```lua
+o.rebind("SUPER + ALT + SPACE", "Apps", { menu = "apps" })
+```
+
 ## Update and remove
 
 ```bash
@@ -77,7 +91,7 @@ omarchy plugin remove io.github.nsklaus.switcher
 
 Removing it puts Omarchy's menu back as it was. If you added the `Super + Tab` line,
 remove it too. If you disabled the dock, `omarchy plugin enable omarchy.dock` brings it
-back.
+back; remove the two Apps lines to get its app grid back as well.
 
 ## Good to know
 
