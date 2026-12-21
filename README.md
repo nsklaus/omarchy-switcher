@@ -26,8 +26,8 @@ again to bring back those still minimized. A window you pick in between comes ba
 alone.
 
 <p>
-  <img src="images/menu.png" width="280" align="top" alt="The Omarchy menu, with Windows as its last entry">
-  <img src="images/windows.png" width="280" align="top" alt="The Windows submenu, listing the open windows and Desktop">
+  <img src="images/menu.png" width="278" align="top" alt="The Omarchy menu, with Windows as its last entry">
+  <img src="images/windows.png" width="278" align="top" alt="The Windows submenu, listing the open windows and Desktop">
 </p>
 
 ## Install
@@ -79,6 +79,22 @@ And this one to `~/.config/hypr/bindings.lua`:
 ```lua
 o.rebind("SUPER + ALT + SPACE", "Apps", { menu = "apps" })
 ```
+
+### Apps by category (optional)
+
+<img src="images/apps.png" width="278" alt="The Apps submenu, listing categories instead of applications">
+
+The plugin can also sort **Apps** into submenus: Games, Internet, Office... To turn it on,
+put this line inside the braces of `~/.config/omarchy/extensions/omarchy-menu.jsonc`, in
+place of the `"apps"` line above if you added it:
+
+```jsonc
+"apps": {"icon":"󰀻","label":"Apps","aliases":["app","applications"],"provider":"app-categories"}
+```
+
+Each app goes where its desktop file says, and typing its name still finds it directly.
+Without the plugin, Apps would be empty with this line: put `"provider":"apps"` back before
+removing it.
 
 ## Update and remove
 
