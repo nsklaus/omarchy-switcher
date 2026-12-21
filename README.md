@@ -11,6 +11,11 @@ submenu, you can go back without picking anything.
 again to bring back those still minimized. A window you pick in between comes back
 alone.
 
+<p>
+  <img src="images/menu.png" width="280" align="top" alt="The Omarchy menu, with Windows as its last entry">
+  <img src="images/windows.png" width="280" align="top" alt="The Windows submenu, listing the open windows and Desktop">
+</p>
+
 ## Install
 
 ```bash
