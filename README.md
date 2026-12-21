@@ -30,6 +30,12 @@ alone.
   <img src="images/windows.png" width="278" align="top" alt="The Windows submenu, listing the open windows and Desktop">
 </p>
 
+The plugin also sorts **Apps** into categories, right in the menu, instead of opening the
+dock's app grid. Each app goes where its desktop file says, and typing its name still
+finds it directly.
+
+<img src="images/apps.png" width="278" alt="The Apps submenu, listing categories instead of applications">
+
 ## Install
 
 ```bash
@@ -66,35 +72,23 @@ omarchy plugin disable omarchy.dock
 
 Don't use **Disable Dock** in the menu for this: it turns those two off as well.
 
-**Apps** in the Omarchy menu and `Super + Alt + Space` open the dock's app grid, so they
-stop working without it. To list the apps in the menu instead, add this line inside the
-braces of `~/.config/omarchy/extensions/omarchy-menu.jsonc`:
-
-```jsonc
-"apps": {"icon":"󰀻","label":"Apps","aliases":["app","applications"],"provider":"apps"}
-```
-
-And this one to `~/.config/hypr/bindings.lua`:
+`Super + Alt + Space` opens the dock's app grid, so it stops working without the dock. To
+open **Apps** in the menu with it instead, add this to `~/.config/hypr/bindings.lua`:
 
 ```lua
 o.rebind("SUPER + ALT + SPACE", "Apps", { menu = "apps" })
 ```
 
-### Apps by category (optional)
+### Apps without the categories (optional)
 
-<img src="images/apps.png" width="278" alt="The Apps submenu, listing categories instead of applications">
-
-The plugin can also sort **Apps** into submenus: Games, Internet, Office... To turn it on,
-put this line inside the braces of `~/.config/omarchy/extensions/omarchy-menu.jsonc`, in
-place of the `"apps"` line above if you added it:
+If you'd rather keep the dock's app grid, add this line inside the braces of
+`~/.config/omarchy/extensions/omarchy-menu.jsonc`:
 
 ```jsonc
-"apps": {"icon":"󰀻","label":"Apps","aliases":["app","applications"],"provider":"app-categories"}
+"apps": {"icon":"󰀻","label":"Apps","provider":"apps","action":"omarchy-shell omarchy.dock apps"}
 ```
 
-Each app goes where its desktop file says, and typing its name still finds it directly.
-Without the plugin, Apps would be empty with this line: put `"provider":"apps"` back before
-removing it.
+For a plain list of every app in the menu, leave out the `action`.
 
 ## Update and remove
 
@@ -107,7 +101,7 @@ omarchy plugin remove io.github.nsklaus.switcher
 
 Removing it puts Omarchy's menu back as it was. If you added the `Super + Tab` line,
 remove it too. If you disabled the dock, `omarchy plugin enable omarchy.dock` brings it
-back; remove the two Apps lines to get its app grid back as well.
+back; remove the `Super + Alt + Space` line as well.
 
 ## Good to know
 
@@ -125,7 +119,7 @@ back; remove the two Apps lines to get its app grid back as well.
 
 - `bin/omarchy-switcher`: all the logic. `list` prints the submenu's rows, `go` acts on
   the one picked.
-- `Menu.qml`: Omarchy's menu, plus the Windows submenu.
+- `Menu.qml`: Omarchy's menu, plus the Windows submenu and the Apps categories.
 - `BarWidget.qml`: Omarchy's menu icon, which would otherwise leave the bar along with
   the original menu.
 

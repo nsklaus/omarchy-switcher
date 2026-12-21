@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.nsklaus.switcher",
   "name": "omarchy-switcher",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "author": "nsklaus",
   "license": "MIT",
   "description": "Switch between windows and restore minimized ones from the Omarchy menu, without the dock",

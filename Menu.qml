@@ -4,15 +4,16 @@ import qs.Commons as Commons
 import "file:///usr/share/omarchy/shell/plugins/menu" as Omarchy
 import "file:///usr/share/omarchy/shell/plugins/menu/MenuModel.js" as MenuModel
 
-// Omarchy's own menu, as installed, plus a Windows submenu at the end of it.
+// Omarchy's own menu, as installed, plus a Windows submenu at the end of it, and Apps
+// sorted into categories.
 // Omarchy's menu files can only point at the providers its menu already has, so
 // both the provider and the row that uses it are added here.
 Omarchy.Menu {
   readonly property string switcher: Commons.Util.shellQuote(Qt.resolvedUrl("bin/omarchy-switcher").toString().replace(/^file:\/\//, ""))
   readonly property var windowsRow: MenuModel.normalizeItem("omarchy-switcher", { icon: "\u{F05B2}", label: "Windows", provider: "omarchy-switcher" })
 
-  // Optional: Apps sorted into submenus, when the user's menu file gives Apps the
-  // "app-categories" provider. The menu hides the submenus left empty.
+  // Apps opens on these submenus rather than the dock's app grid, unless the user's
+  // menu file has its own Apps row. The menu hides the submenus left empty.
   property bool appCategories: false
   readonly property var categoryRows: [
     ["Game", "Games", "\u{F0297}"],
@@ -41,7 +42,7 @@ Omarchy.Menu {
   // The user's menu file replaces this list each time it is read.
   function addRows() {
     if (userMenuItems.indexOf(windowsRow) !== -1) return
-    appCategories = userMenuItems.some(row => row.id === "apps" && row.provider === "app-categories")
+    appCategories = userMenuItems.every(row => row.id !== "apps")
     userMenuItems = userMenuItems.concat(appCategories ? categoryRows : [], [windowsRow])
   }
   onUserMenuItemsChanged: addRows()
@@ -50,7 +51,10 @@ Omarchy.Menu {
   // field meant for a search term; it is moved here, before the rows are drawn.
   // Apps move to their category here too: the menu puts them all under Apps.
   onItemsChanged: {
-    if (appCategories && items.apps) items.apps.provider = "apps"
+    if (appCategories && items.apps) {
+      items.apps.kind = "menu"
+      items.apps.action = ""
+    }
     for (const id in items) {
       const row = items[id]
       if (appCategories && row.kind === "app") row.parent = categoryRowId(row.appId)
