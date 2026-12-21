@@ -20,7 +20,7 @@ alone.
 
 ```bash
 omarchy plugin add https://github.com/nsklaus/nsk-switcher
-omarchy plugin enable io.github.nsklaus.nsk-switcher
+omarchy plugin enable io.github.nsklaus.switcher
 ```
 
 **Answer no when `add` offers to enable it**, then run the second command. Enabling it
@@ -43,10 +43,10 @@ o.rebind("SUPER + TAB", "Windows", { menu = "nsk-switcher" })
 ## Update and remove
 
 ```bash
-omarchy plugin update io.github.nsklaus.nsk-switcher
+omarchy plugin update io.github.nsklaus.switcher
 omarchy restart shell    # the running shell can keep the previous version
 
-omarchy plugin remove io.github.nsklaus.nsk-switcher
+omarchy plugin remove io.github.nsklaus.switcher
 ```
 
 Removing it puts Omarchy's menu back as it was. If you added the `Super + Tab` line,
@@ -58,7 +58,7 @@ remove it too.
   one to its menu, so the plugin loads the installed menu and adds to it. Nothing is
   copied, so updates to the menu still reach you, but a big change to it could break
   the plugin. This brings the original menu back, from a terminal:
-  `omarchy plugin disable io.github.nsklaus.nsk-switcher`
+  `omarchy plugin disable io.github.nsklaus.switcher`
 - Only one plugin at a time can stand in for the menu.
 - `Super + M` and the "−" titlebar button are Omarchy's own way to minimize, and the
   switcher lists those windows too. They do nothing when the dock's visibility is
