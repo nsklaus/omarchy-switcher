@@ -20,12 +20,15 @@ alone.
 
 ```bash
 omarchy plugin add https://github.com/nsklaus/nsk-switcher
-omarchy plugin enable nsk-switcher
+omarchy plugin enable io.github.nsklaus.nsk-switcher
 ```
 
-`add` offers to enable the plugin right away. Answer no and use the second command:
-enabling it from `add` also asks where to put the menu's icon in the bar, while
-`enable` leaves it where it is.
+**Answer no when `add` offers to enable it**, then run the second command. Enabling it
+from `add` also asks where to put the menu's icon in the bar, which moves it from its
+usual place. The second command leaves it where it is.
+
+It needs nothing else: Windows is then the last entry of the Omarchy menu. If you don't
+see it, scroll down or type `win`.
 
 ### Super + Tab (optional)
 
@@ -40,10 +43,10 @@ o.rebind("SUPER + TAB", "Windows", { menu = "nsk-switcher" })
 ## Update and remove
 
 ```bash
-omarchy plugin update nsk-switcher
+omarchy plugin update io.github.nsklaus.nsk-switcher
 omarchy restart shell    # the running shell can keep the previous version
 
-omarchy plugin remove nsk-switcher
+omarchy plugin remove io.github.nsklaus.nsk-switcher
 ```
 
 Removing it puts Omarchy's menu back as it was. If you added the `Super + Tab` line,
@@ -54,13 +57,14 @@ remove it too.
 - **It stands in for Omarchy's menu.** Omarchy has no setting to add a list like this
   one to its menu, so the plugin loads the installed menu and adds to it. Nothing is
   copied, so updates to the menu still reach you, but a big change to it could break
-  the plugin. `omarchy plugin disable nsk-switcher` in a terminal brings the original
-  menu back.
+  the plugin. This brings the original menu back, from a terminal:
+  `omarchy plugin disable io.github.nsklaus.nsk-switcher`
 - Only one plugin at a time can stand in for the menu.
 - `Super + M` and the "−" titlebar button are Omarchy's own way to minimize, and the
   switcher lists those windows too. They do nothing when the dock's visibility is
   `off`.
 - Searching the Omarchy menu also finds open windows.
+- It needs nothing beyond what Omarchy installs, and makes no network access.
 - Tested with Omarchy 4.6.1 and Hyprland 0.57.2, on a single monitor.
 
 ## How it works

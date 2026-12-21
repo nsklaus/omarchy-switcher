@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "nsk-switcher",
+  "id": "io.github.nsklaus.nsk-switcher",
   "name": "nsk-switcher",
-  "version": "1.3.0",
-  "author": "klaus (based on xadacka/omarchy-window-switcher, MIT)",
+  "version": "1.4.0",
+  "author": "nsklaus",
   "license": "MIT",
   "description": "Adds a Windows submenu to Omarchy's menu: lists every window (any workspace, minimized included) and restores minimized ones to their workspace. Desktop toggles the current workspace empty.",
   "kinds": [
@@ -16,7 +16,7 @@
   },
   "keepLoaded": true,
   "barWidget": {
-    "displayName": "Omarchy menu",
+    "displayName": "Omarchy menu, with nsk-switcher",
     "description": "Launches the Omarchy menu",
     "category": "Compositor",
     "allowMultiple": false,
