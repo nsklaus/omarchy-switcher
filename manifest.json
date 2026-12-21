@@ -5,7 +5,7 @@
   "version": "1.4.0",
   "author": "nsklaus",
   "license": "MIT",
-  "description": "Adds a Windows submenu to Omarchy's menu: lists every window (any workspace, minimized included) and restores minimized ones to their workspace. Desktop toggles the current workspace empty.",
+  "description": "Switch between windows and restore minimized ones from the Omarchy menu, without the dock",
   "kinds": [
     "menu",
     "bar-widget"
