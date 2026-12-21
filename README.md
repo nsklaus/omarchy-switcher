@@ -1,13 +1,26 @@
 # omarchy-switcher
 
-A window switcher for [Omarchy](https://omarchy.org), inside its own menu.
+Switch between your windows and get minimized ones back, without the dock. A community
+plugin for [Omarchy](https://omarchy.org).
 
-A community plugin, not part of Omarchy itself.
+## Why
 
-It adds a **Windows** entry at the end of the Omarchy menu. It lists every open
-window, from any workspace, minimized ones included. Pick one to go to it; a
-minimized window comes back to the workspace it came from. As in any other
-submenu, you can go back without picking anything.
+In Omarchy, the dock is what brings a minimized window back. If you don't want a dock,
+you are stuck:
+
+- With **Disable Dock** in the menu, Omarchy no longer lets you minimize at all.
+- With the dock's plugin disabled, windows still minimize, but nothing on screen shows
+  them or brings them back.
+
+This plugin was made to replace the dock for that. One list shows every window, open or
+minimized, so you can switch between them and never lose one.
+
+## What it does
+
+It adds a **Windows** entry at the end of the Omarchy menu. It lists the windows of all
+workspaces, minimized ones included. Pick one to go to it; a minimized window comes back
+to the workspace it came from. As in any other submenu, you can go back without picking
+anything.
 
 **Desktop**, always last, minimizes every window of the current workspace. Pick it
 again to bring back those still minimized. A window you pick in between comes back
@@ -42,6 +55,18 @@ go straight to the Windows submenu with it instead, add this to
 o.rebind("SUPER + TAB", "Windows", { menu = "omarchy-switcher" })
 ```
 
+### Without the dock (optional)
+
+The plugin works with or without the dock. To remove the dock and still be able to
+minimize with `Super + M` or the "−" titlebar button:
+
+```bash
+omarchy dock visibility hidden
+omarchy plugin disable omarchy.dock
+```
+
+Don't use **Disable Dock** in the menu for this: it turns those two off as well.
+
 ## Update and remove
 
 ```bash
@@ -52,7 +77,8 @@ omarchy plugin remove io.github.nsklaus.switcher
 ```
 
 Removing it puts Omarchy's menu back as it was. If you added the `Super + Tab` line,
-remove it too.
+remove it too. If you disabled the dock, `omarchy plugin enable omarchy.dock` brings it
+back.
 
 ## Good to know
 
@@ -62,9 +88,6 @@ remove it too.
   the plugin. This brings the original menu back, from a terminal:
   `omarchy plugin disable io.github.nsklaus.switcher`
 - Only one plugin at a time can stand in for the menu.
-- `Super + M` and the "−" titlebar button are Omarchy's own way to minimize, and the
-  switcher lists those windows too. They do nothing when the dock's visibility is
-  `off`.
 - Searching the Omarchy menu also finds open windows.
 - It needs nothing beyond what Omarchy installs, and makes no network access.
 - Tested with Omarchy 4.6.1 and Hyprland 0.57.2, on a single monitor.
