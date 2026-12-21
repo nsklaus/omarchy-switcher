@@ -30,10 +30,11 @@ enabling it from `add` also asks where to put the menu's icon in the bar, while
 ### Super + Tab (optional)
 
 Omarchy uses `Super + Tab` for the next workspace, so the plugin leaves it alone. To
-open the switcher with it instead, add this to `~/.config/hypr/bindings.lua`:
+go straight to the Windows submenu with it instead, add this to
+`~/.config/hypr/bindings.lua`:
 
 ```lua
-o.rebind("SUPER + TAB", "Switch window", "~/.config/omarchy/plugins/nsk-switcher/bin/nsk-switcher")
+o.rebind("SUPER + TAB", "Windows", { menu = "nsk-switcher" })
 ```
 
 ## Update and remove
@@ -64,8 +65,8 @@ remove it too.
 
 ## How it works
 
-- `bin/nsk-switcher`: all the logic. On its own it opens the switcher; `list` and
-  `go` serve the submenu.
+- `bin/nsk-switcher`: all the logic. `list` prints the submenu's rows, `go` acts on
+  the one picked.
 - `Menu.qml`: Omarchy's menu, plus the Windows submenu.
 - `BarWidget.qml`: Omarchy's menu icon, which would otherwise leave the bar along with
   the original menu.

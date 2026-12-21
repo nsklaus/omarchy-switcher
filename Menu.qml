@@ -16,6 +16,17 @@ Omarchy.Menu {
   }
   onUserMenuItemsChanged: addWindowsRow()
 
+  // A provider gives all its rows one icon. Ours sends each row's own in the
+  // field meant for a search term; it is moved here, before the rows are drawn.
+  onItemsChanged: {
+    for (var id in items) {
+      var row = items[id]
+      if (row.parent !== windowsRow.id || row.searchTerms.length === 0) continue
+      row.icon = row.searchTerms[0]
+      row.searchTerms = []
+    }
+  }
+
   Component.onCompleted: {
     providers["nsk-switcher"] = {
       script: switcher + " list",
